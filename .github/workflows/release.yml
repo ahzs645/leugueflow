@@ -2,7 +2,7 @@ name: LeagueFlow checks and release
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: leagueflow-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ inputs.release_tag || 'checks' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   php:
