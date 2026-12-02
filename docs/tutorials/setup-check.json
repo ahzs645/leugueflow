@@ -1,0 +1,30 @@
+{
+  "title": "Check what Soccer needs before scheduling",
+  "wordpress": "6.8.3",
+  "php": "8.3",
+  "plugin": "leagueflow/leagueflow.php",
+  "pluginVersion": "1.2.1",
+  "startPath": "/wp-admin/admin.php?page=leagueflow",
+  "siteOptions": {
+    "blogname": "LeagueFlow Practice",
+    "leagueflow_sport_setup_required": "0"
+  },
+  "steps": [
+    {
+      "title": "Open Setup check",
+      "instruction": "In the LeagueFlow menu, choose Setup check to see each enabled sport.",
+      "click": "#toplevel_page_leagueflow a[href$='page=leagueflow-setup']"
+    },
+    {
+      "title": "Open the Soccer checks",
+      "instruction": "Choose Soccer in the summary table to see its league, season, team and venue checks.",
+      "click": ".leagueflow-setup-summary a[href*='lf_sport=soccer']"
+    },
+    {
+      "title": "Read the current season status",
+      "instruction": "Find Current season. This practice site has no current season. Mark a season current in Seasons when you want it to be the default in blocks and shortcodes.",
+      "visible": ".leagueflow-setup-checks tr:has(a[href*='taxonomy=lf_season']) td:nth-child(2)",
+      "contains": "Not set"
+    }
+  ]
+}

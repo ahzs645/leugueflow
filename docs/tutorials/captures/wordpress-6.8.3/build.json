@@ -1,0 +1,12 @@
+{
+  "wordpress": "6.8.3",
+  "php": "8.3.36",
+  "plugins": {
+    "leagueflow/leagueflow.php": "1.2.1"
+  },
+  "wordpressRequested": "6.8.3",
+  "pluginZipSha256": "0860e13dce640f086e89ba1d5583ef5c3dfc361eb941c059afeee743c8406df8",
+  "coreZipSha256": "a163fe8d0d3d89ce00139ca0e0618e109bb7441fae2f733cff6c72fc4d170fb9",
+  "builtAt": "2026-12-02T20:03:59.868Z",
+  "steps": 3
+}

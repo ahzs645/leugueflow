@@ -213,6 +213,9 @@ leagueflow/
 4. Review `LeagueFlow > Settings` for points, display defaults, and slug settings.
 5. Create competitions and seasons from the LeagueFlow admin menu.
 
+See the [WordPress tutorials and function catalog](docs/tutorials/README.md) for
+the practice workflow, TourKit recipe, and source and test references.
+
 ## Data Model
 
 - **Sport**: taxonomy term used to modularize one shared data model across soccer, basketball, football, baseball, hockey, volleyball, cricket, rugby, and future sport modules.
@@ -379,11 +382,13 @@ Public read-only endpoints are available under:
 
 - `/wp-json/leagueflow/v1/standings`
 - `/wp-json/leagueflow/v1/matches`
-- `/wp-json/leagueflow/v1/teams`
 - `/wp-json/leagueflow/v1/bracket`
 - `/wp-json/leagueflow/v1/league-levels`
 - `/wp-json/leagueflow/v1/events`
 - `/wp-json/leagueflow/v1/calendar/events`
+
+The team directory at `/wp-json/leagueflow/v1/teams` requires a signed-in user
+with the WordPress `edit_posts` capability.
 
 Supported query parameters include `sport`, `league_level`, `competition`, `season`, `status`, `team`, `limit`, and `include_knockout`.
 
