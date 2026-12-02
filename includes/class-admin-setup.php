@@ -26,6 +26,8 @@ class Admin_Setup {
 	const PAGE        = 'leagueflow-setup';
 	const CAPABILITY  = 'edit_others_posts';
 	const PREVIEW_TTL = 900;
+	private const TUTORIAL_ACTION = 'leagueflow_download_setup_tutorial';
+	private const TUTORIAL_DATA   = 'tutorials/setup-check-data.php';
 
 	/**
 	 * Sports manager.
@@ -60,6 +62,33 @@ class Admin_Setup {
 	public function register() {
 		add_action( 'admin_post_leagueflow_mapping_preview', array( $this, 'handle_preview' ) );
 		add_action( 'admin_post_leagueflow_mapping_apply', array( $this, 'handle_apply' ) );
+		if ( is_readable( LEAGUEFLOW_PATH . self::TUTORIAL_DATA ) ) {
+			add_action( 'admin_post_' . self::TUTORIAL_ACTION, array( $this, 'download_tutorial' ) );
+		}
+	}
+
+	/** Send the bundled sample lesson as an offline attachment. */
+	public function download_tutorial() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You cannot view the setup check.', 'leagueflow' ), '', array( 'response' => 403 ) );
+		}
+
+		$file = LEAGUEFLOW_PATH . self::TUTORIAL_DATA;
+		if ( ! is_readable( $file ) ) {
+			wp_die( esc_html__( 'The tutorial is unavailable.', 'leagueflow' ), '', array( 'response' => 404 ) );
+		}
+		$lesson = require $file;
+		if ( ! is_string( $lesson ) || '' === $lesson ) {
+			wp_die( esc_html__( 'The tutorial is unavailable.', 'leagueflow' ), '', array( 'response' => 404 ) );
+		}
+
+		nocache_headers();
+		header( 'Cache-Control: private, no-store' );
+		header( 'Content-Type: application/octet-stream' );
+		header( 'Content-Disposition: attachment; filename="leagueflow-setup-check.html"' );
+		header( 'X-Content-Type-Options: nosniff' );
+		echo $lesson; // A fixed, build-generated attachment, delivered outside the admin document.
+		exit;
 	}
 
 	/**
@@ -582,6 +611,12 @@ class Admin_Setup {
 		<div class="wrap leagueflow-admin-page leagueflow-setup-page">
 			<h1><?php esc_html_e( 'Setup check', 'leagueflow' ); ?></h1>
 			<p class="leagueflow-page-intro"><?php esc_html_e( 'A read-only check of what each sport needs before fixtures, scheduling, standings and brackets work well. Opening this page never changes anything.', 'leagueflow' ); ?></p>
+			<?php if ( is_readable( LEAGUEFLOW_PATH . self::TUTORIAL_DATA ) ) : ?>
+				<p>
+					<a class="button" href="<?php echo esc_url( add_query_arg( 'action', self::TUTORIAL_ACTION, admin_url( 'admin-post.php' ) ) ); ?>"><?php esc_html_e( 'Download Setup check tutorial', 'leagueflow' ); ?></a>
+					<span class="description"><?php esc_html_e( 'Open the downloaded HTML file in your browser to practice offline.', 'leagueflow' ); ?></span>
+				</p>
+			<?php endif; ?>
 			<?php if ( '' === $sport_slug ) : ?>
 				<?php $this->render_all_sports(); ?>
 			<?php else : ?>

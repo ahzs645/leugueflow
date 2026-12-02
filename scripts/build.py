@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Build an exact, deterministic WordPress distribution and public update manifest."""
 import argparse
+import base64
 import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,7 @@ RUNTIME = {
     "includes": {".php"}, "templates": {".php", ".html"}, "blocks": {".json"},
     "assets": {".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".woff", ".woff2", ".ttf"},
 }
+TUTORIAL_FILE = "tutorials/setup-check-data.php"
 
 
 def metadata(root):
@@ -58,26 +61,43 @@ def package_files(root):
     return sorted(files, key=lambda p: p.relative_to(root).as_posix())
 
 
-def build(root=ROOT, output=None, tag=None):
+def tutorial_file(root):
+    if not (root / "vendor/tourkit/node_modules/jiti").is_dir():
+        raise ValueError("Initialize vendor/tourkit and run npm --prefix vendor/tourkit ci to build tutorials")
+    try:
+        html = subprocess.check_output(["node", str(root / "scripts/render-setup-tutorial.mjs")])
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise ValueError("Could not render the Setup check tutorial. Use Node 22.18+ with the pinned TourKit dependencies installed") from error
+    return (b"<?php\nif ( ! defined( 'ABSPATH' ) ) {\n\thttp_response_code( 404 );\n\texit;\n}\n"
+            b"return base64_decode( '" + base64.b64encode(html) + b"', true );\n")
+
+
+def build(root=ROOT, output=None, tag=None, with_tutorials=False):
     root = Path(root)
     data = metadata(root)
     version = data["version"]
     if tag is not None and tag != "v" + version:
         raise ValueError("Release tag must exactly match v" + version)
-    files = package_files(root)
+    files = {path.relative_to(root).as_posix(): path for path in package_files(root)}
+    tutorial = tutorial_file(root) if with_tutorials else None
+    if tutorial is not None:
+        files[TUTORIAL_FILE] = None
     output = Path(output) if output else root / "dist"
     output.mkdir(parents=True, exist_ok=True)
-    archive = output / ("leagueflow-" + version + ".zip")
+    variant = "-tutorials" if with_tutorials else ""
+    archive = output / ("leagueflow-" + version + variant + ".zip")
     with ZipFile(archive, "w", compression=ZIP_STORED) as package:
-        for path in files:
-            entry = ZipInfo("leagueflow/" + path.relative_to(root).as_posix(), (2020, 1, 1, 0, 0, 0))
+        for name, path in sorted(files.items()):
+            entry = ZipInfo("leagueflow/" + name, (2020, 1, 1, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
-            package.writestr(entry, path.read_bytes())
+            package.writestr(entry, path.read_bytes() if path is not None else tutorial)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     archive.with_suffix(".zip.sha256").write_text(digest + "  " + archive.name + "\n")
-    manifest = {"schema": 1, "slug": "leagueflow", **data, "sha256": digest,
-                "package": REPOSITORY + "/releases/download/v" + version + "/" + archive.name}
+    manifest = {"schema": 1, "slug": "leagueflow", **data, "sha256": digest}
+    if with_tutorials:
+        return archive, manifest
+    manifest["package"] = REPOSITORY + "/releases/download/v" + version + "/" + archive.name
     (output / "latest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return archive, manifest
 
@@ -86,9 +106,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", help="Stable release tag; must match plugin metadata")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--with-tutorials", action="store_true", help="Build a separate ZIP with the offline Setup check tutorial")
     args = parser.parse_args()
     try:
-        archive, manifest = build(output=args.output, tag=args.tag)
+        archive, manifest = build(output=args.output, tag=args.tag, with_tutorials=args.with_tutorials)
     except ValueError as error:
         parser.error(str(error))
     print(archive)

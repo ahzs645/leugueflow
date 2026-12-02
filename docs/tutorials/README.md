@@ -25,6 +25,18 @@ The saved lesson was also practiced offline through completion, reset, Watch,
 and a Capture Studio save.
 [Recorded lesson](captures/wordpress-6.8.3/lesson.tourkit) · [Build manifest](captures/wordpress-6.8.3/build.json) · [Setup check implementation](../../includes/class-admin-setup.php) · [Season selection](../../includes/class-taxonomies.php)
 
+## Enable the admin tutorial in a plugin ZIP
+
+Run these commands from the LeagueFlow root with Node 22.18+ and Python 3.
+
+```sh
+git submodule update --init -- vendor/tourkit
+npm --prefix vendor/tourkit ci
+python3 scripts/build.py --with-tutorials --output dist/pilot
+```
+
+Install `dist/pilot/leagueflow-1.2.1-tutorials.zip` on a test site. An account with access to **LeagueFlow → Setup check** can choose **Download Setup check tutorial**, then open the downloaded HTML file to practice with the sample league. Standard releases use `python3 scripts/build.py` and omit the tutorial attachment and link. The pilot ZIP has its own checksum and leaves the public update manifest alone.
+
 ## Build the replay
 
 Run from the LeagueFlow repository root using Node 22.18 or newer, npm, Python

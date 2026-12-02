@@ -1,12 +1,14 @@
+import base64
 import hashlib
 import json
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile, ZIP_STORED
 
-from scripts.build import ROOT, ROOT_FILES, RUNTIME, build, metadata
+from scripts.build import ROOT, ROOT_FILES, RUNTIME, TUTORIAL_FILE, build, metadata
 
 
 class BuildTests(unittest.TestCase):
@@ -57,6 +59,30 @@ class BuildTests(unittest.TestCase):
         plugin.write_text(source.replace(" * Update URI:", " * Broken Update URI:"))
         with self.assertRaises(ValueError):
             build(self.root)
+
+    def test_tutorial_variant_adds_only_a_guarded_lesson_and_preserves_public_manifest(self):
+        release, _ = build(self.root)
+        baseline = release.read_bytes()
+        manifest = (release.parent / "latest.json").read_bytes()
+        html = b"<!doctype html><title>Setup check tutorial</title>"
+        with self.assertRaisesRegex(ValueError, "Initialize vendor/tourkit"):
+            build(self.root, with_tutorials=True)
+        (self.root / "vendor/tourkit/node_modules/jiti").mkdir(parents=True, exist_ok=True)
+
+        with patch("scripts.build.subprocess.check_output", return_value=html):
+            pilot, _ = build(self.root, with_tutorials=True)
+            self.assertEqual(pilot.read_bytes(), build(self.root, with_tutorials=True)[0].read_bytes())
+
+        self.assertEqual(pilot.name, release.stem + "-tutorials.zip")
+        self.assertEqual(release.read_bytes(), baseline)
+        self.assertEqual((release.parent / "latest.json").read_bytes(), manifest)
+        with ZipFile(release) as standard, ZipFile(pilot) as enabled:
+            asset = "leagueflow/" + TUTORIAL_FILE
+            self.assertEqual(set(enabled.namelist()) - set(standard.namelist()), {asset})
+            self.assertTrue(all(standard.read(name) == enabled.read(name) for name in standard.namelist()))
+            data = enabled.read(asset)
+            self.assertIn(b"defined( 'ABSPATH' )", data)
+            self.assertIn(base64.b64encode(html), data)
 
     def test_unsafe_runtime_entries_fail(self):
         for name in [".env", "credentials.txt", "bad\\path.php"]:

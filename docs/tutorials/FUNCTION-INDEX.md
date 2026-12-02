@@ -1,6 +1,6 @@
 # LeagueFlow source function index
 
-LeagueFlow 1.2.1 defines 894 named functions and methods in the plugin
+LeagueFlow 1.2.1 defines 895 named functions and methods in the plugin
 bootstrap and PHP modules, and 106 named functions in its browser scripts.
 Names follow source order. The JavaScript list includes named declarations
 and variables assigned a function expression. For settings, capability
@@ -42,13 +42,13 @@ checks and WordPress registrations, see the [function catalog](FUNCTIONS.md).
 
 ### [includes/class-admin-setup.php](../../includes/class-admin-setup.php)
 
-[`__construct`](../../includes/class-admin-setup.php#L50) · [`register`](../../includes/class-admin-setup.php#L60) · [`record_types`](../../includes/class-admin-setup.php#L70) · [`statuses`](../../includes/class-admin-setup.php#L82) · [`count_records`](../../includes/class-admin-setup.php#L94) · [`record_query_args`](../../includes/class-admin-setup.php#L109)
+[`__construct`](../../includes/class-admin-setup.php#L52) · [`register`](../../includes/class-admin-setup.php#L62) · [`download_tutorial`](../../includes/class-admin-setup.php#L71) · [`record_types`](../../includes/class-admin-setup.php#L99) · [`statuses`](../../includes/class-admin-setup.php#L111) · [`count_records`](../../includes/class-admin-setup.php#L123) · [`record_query_args`](../../includes/class-admin-setup.php#L138)
 
-[`checks`](../../includes/class-admin-setup.php#L144) · [`unassigned_records`](../../includes/class-admin-setup.php#L247) · [`plan`](../../includes/class-admin-setup.php#L266) · [`validate_record_ids`](../../includes/class-admin-setup.php#L353) · [`has_bracket_links`](../../includes/class-admin-setup.php#L365) · [`apply`](../../includes/class-admin-setup.php#L398)
+[`checks`](../../includes/class-admin-setup.php#L173) · [`unassigned_records`](../../includes/class-admin-setup.php#L276) · [`plan`](../../includes/class-admin-setup.php#L295) · [`validate_record_ids`](../../includes/class-admin-setup.php#L382) · [`has_bracket_links`](../../includes/class-admin-setup.php#L394) · [`apply`](../../includes/class-admin-setup.php#L427)
 
-[`preview_key`](../../includes/class-admin-setup.php#L476) · [`remember_preview`](../../includes/class-admin-setup.php#L486) · [`posted_input`](../../includes/class-admin-setup.php#L495) · [`handle_preview`](../../includes/class-admin-setup.php#L512) · [`handle_apply`](../../includes/class-admin-setup.php#L540) · [`render_page`](../../includes/class-admin-setup.php#L577)
+[`preview_key`](../../includes/class-admin-setup.php#L505) · [`remember_preview`](../../includes/class-admin-setup.php#L515) · [`posted_input`](../../includes/class-admin-setup.php#L524) · [`handle_preview`](../../includes/class-admin-setup.php#L541) · [`handle_apply`](../../includes/class-admin-setup.php#L569) · [`render_page`](../../includes/class-admin-setup.php#L606)
 
-[`render_all_sports`](../../includes/class-admin-setup.php#L599) · [`render_sport`](../../includes/class-admin-setup.php#L644) · [`render_mapping`](../../includes/class-admin-setup.php#L684) · [`render_preview`](../../includes/class-admin-setup.php#L813)
+[`render_all_sports`](../../includes/class-admin-setup.php#L634) · [`render_sport`](../../includes/class-admin-setup.php#L679) · [`render_mapping`](../../includes/class-admin-setup.php#L719) · [`render_preview`](../../includes/class-admin-setup.php#L848)
 
 ### [includes/class-admin.php](../../includes/class-admin.php)
 
